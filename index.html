@@ -318,6 +318,9 @@
 <div id="stars"></div>
 <div id="confetti"></div>
 
+<!-- ═══ CAMBIA "cancion.mp3" POR EL NOMBRE EXACTO DE TU ARCHIVO DE MÚSICA ═══ -->
+<audio id="bgMusic" src="Cumpleaños.mp3" loop></audio>
+
 <!-- COVER -->
 <div id="cover" class="screen">
   <div class="cover-title">¡Feliz<br>Cumpleaños!</div>
@@ -331,16 +334,21 @@
 <div id="card-screen" class="screen">
   <div class="card" id="card">
     <div class="card-balloons">🎈 🎊 🎈</div>
-    <div class="card-title">Un pequeño detalle</div>
-    <div class="card-to">Con mucho cariño</div>
-    <div class="card-name">Por tu dia especial</div>
+    <div class="card-title">¡Feliz Cumpleaños!</div>
+    <div class="card-to">Para la increíble</div>
+    <div class="card-name">Vania</div>
     <div class="divider"></div>
+    <div class="candles">
+      <div class="candle"><div class="flame" style="animation-delay:0s">🕯</div><div class="candle-body"></div></div>
+      <div class="candle"><div class="flame" style="animation-delay:.2s">🕯</div><div class="candle-body"></div></div>
+      <div class="candle"><div class="flame" style="animation-delay:.1s">🕯</div><div class="candle-body"></div></div>
+    </div>
     <div class="card-message">
       Aunque ha pasado tiempo desde la última vez que hablamos,
       no quería dejar pasar la oportunidad de desearte
       un muy feliz cumpleaños. 🎂✨<br><br>
       Espero que pases un bonito día, rodeada de las personas
-      que te quieren. Que Dios te cuide y te guíe para que sigas
+      que te quieren. Que Dios te cuide, proteja y te guíe para que sigas
       cumpliendo tus sueños y metas.<br><br>
       ¡Disfruta mucho tu día y que tengas un cumpleaños maravilloso! 🎉
     </div>
@@ -409,6 +417,7 @@ class Particle{
     ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fill();ctx.restore();
   }
 }
+
 class Firework{
   constructor(){
     this.x=Math.random()*canvas.width;this.y=canvas.height;
@@ -438,6 +447,7 @@ class Firework{
     }
   }
 }
+
 let fws=[],parts=[],fwt=0;
 function fwLoop(){
   ctx.fillStyle='rgba(13,0,32,.18)';ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -450,34 +460,21 @@ function fwLoop(){
 }
 fwLoop();
 
-/* AUDIO */
-let audioCtx=null,playing=false,tid=null;
-const N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,Bb4:466.16,C5:523.25};
-const mel=[
-  {n:'C4',d:.5},{n:'C4',d:.25},{n:'D4',d:.75},{n:'C4',d:.75},{n:'F4',d:.75},{n:'E4',d:1.5},
-  {n:'C4',d:.5},{n:'C4',d:.25},{n:'D4',d:.75},{n:'C4',d:.75},{n:'G4',d:.75},{n:'F4',d:1.5},
-  {n:'C4',d:.5},{n:'C4',d:.25},{n:'C5',d:.75},{n:'A4',d:.75},{n:'F4',d:.75},{n:'E4',d:.75},{n:'D4',d:1},
-  {n:'Bb4',d:.5},{n:'Bb4',d:.25},{n:'A4',d:.75},{n:'F4',d:.75},{n:'G4',d:.75},{n:'F4',d:1.5}
-];
-function pNote(f,st,dur){
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.connect(g);g.connect(audioCtx.destination);
-  o.type='triangle';o.frequency.value=f;
-  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.15,st+.02);
-  g.gain.linearRampToValueAtTime(0,st+dur*.9);
-  o.start(st);o.stop(st+dur);
+
+let playing = false;
+const music = document.getElementById('bgMusic');
+
+function startAudio() {
+  music.currentTime = 0;
+  music.play().catch(() => {
+    // El navegador bloqueó el autoplay — el usuario ya hizo click así que debería funcionar
+  });
 }
-function playMel(){
-  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-  const beat=60/90;let t=audioCtx.currentTime+.1;
-  mel.forEach(m=>{pNote(N[m.n],t,m.d*beat*.85);t+=m.d*beat;});
-  return(t-audioCtx.currentTime)*1000;
+
+function stopAudio() {
+  music.pause();
+  music.currentTime = 0;
 }
-function startAudio(){
-  const dur=playMel();
-  tid=setTimeout(function loop(){if(playing){const d=playMel();tid=setTimeout(loop,d-200);}},dur-200);
-}
-function stopAudio(){clearTimeout(tid);}
 
 /* NAV */
 function openCard(){
@@ -492,23 +489,34 @@ function openCard(){
     startAudio();
   },600);
 }
+
 function goBack(){
   document.getElementById('card-screen').classList.remove('show');
   document.getElementById('player').classList.remove('show');
-  stopAudio();playing=false;
+  stopAudio();
+  playing=false;
   document.getElementById('playBtn').textContent='▶';
   document.getElementById('pSt').textContent='Reproduciendo...';
   document.getElementById('bars').classList.add('paused');
   setTimeout(()=>document.getElementById('cover').classList.remove('hidden'),500);
 }
+
 function toggleMusic(){
-  const bars=document.getElementById('bars'),btn=document.getElementById('playBtn'),st=document.getElementById('pSt');
+  const bars=document.getElementById('bars');
+  const btn=document.getElementById('playBtn');
+  const st=document.getElementById('pSt');
   if(playing){
-    playing=false;stopAudio();
-    btn.textContent='▶';st.textContent='Pausado';bars.classList.add('paused');
-  }else{
-    playing=true;btn.textContent='⏸';st.textContent='Reproduciendo...';
-    bars.classList.remove('paused');startAudio();
+    playing=false;
+    music.pause();
+    btn.textContent='▶';
+    st.textContent='Pausado';
+    bars.classList.add('paused');
+  } else {
+    playing=true;
+    music.play();
+    btn.textContent='⏸';
+    st.textContent='Reproduciendo...';
+    bars.classList.remove('paused');
   }
 }
 </script>
